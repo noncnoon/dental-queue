@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เช็คคิวรากฟัน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-dark: #1B4D3E;
+      --green-mid: #2D7A5F;
+      --green-light: #E8F5F0;
+      --tooth: #F7F3EE;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --red: #c0392b;
+      --yellow: #d97706;
+    }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: var(--tooth);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .container { width: 100%; max-width: 380px; }
+    .header { text-align: center; margin-bottom: 28px; }
+    .tooth-icon {
+      width: 56px; height: 56px;
+      margin: 0 auto 12px;
+      background: var(--green-dark);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .header h1 { font-size: 20px; font-weight: 700; color: var(--green-dark); }
+    .header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: white; border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    .field-label {
+      font-size: 13px; font-weight: 600;
+      color: var(--muted); letter-spacing: 0.5px;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    input[type="text"] {
+      width: 100%; padding: 14px 16px;
+      border: 2px solid var(--border); border-radius: 12px;
+      font-size: 20px; font-family: 'Sarabun', sans-serif;
+      font-weight: 600; color: var(--text);
+      letter-spacing: 2px; outline: none;
+      transition: border-color 0.15s; background: #fafafa;
+    }
+    input[type="text"]:focus { border-color: var(--green-mid); background: white; }
+    input[type="text"]::placeholder { color: #c4c4c4; font-weight: 400; letter-spacing: 0; font-size: 15px; }
+    button.main-btn {
+      width: 100%; margin-top: 14px; padding: 15px;
+      background: var(--green-dark); color: white;
+      border: none; border-radius: 12px;
+      font-size: 16px; font-family: 'Sarabun', sans-serif;
+      font-weight: 600; cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.main-btn:hover:not(:disabled) { background: var(--green-mid); }
+    button.main-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+    .result { display: none; }
+    .result.visible { display: block; }
+    .result-row {
+      display: flex; justify-content: space-between;
+      align-items: baseline; padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-label { font-size: 15px; color: var(--muted); }
+    .result-value { font-size: 24px; font-weight: 700; color: var(--green-dark); line-height: 1; }
+    .result-value.warn { color: var(--yellow); }
+    .result-value.urgent { color: var(--red); }
+    .badge {
+      display: inline-block; padding: 4px 10px;
+      border-radius: 20px; font-size: 13px;
+      font-weight: 600; margin-top: 14px;
+    }
+    .badge.far { background: #ecfdf5; color: #059669; }
+    .badge.near { background: #fffbeb; color: #d97706; }
+    .badge.now { background: #fef2f2; color: #dc2626; }
+    .error-box {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 12px; padding: 16px;
+      text-align: center; color: #dc2626;
+      font-size: 15px; display: none;
+    }
+    .error-box.visible { display: block; }
+    .footer-note { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 20px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="tooth-icon">🦷</div>
+      <h1>เช็คคิวรักษารากฟัน</h1>
+      <p>แผนกทันตกรรม โรงพยาบาลตัวอย่าง</p>
+    </div>
+    <div class="card">
+      <div class="field-label">เลข HN ของคุณ</div>
+      <input type="text" id="hn" placeholder="เช่น 12345" inputmode="numeric" />
+      <button class="main-btn" onclick="checkQueue()" id="btn">ตรวจสอบคิว</button>
+      <div class="divider"></div>
+      <div class="result" id="result">
+        <div class="result-row">
+          <span class="result-label">คิวของคุณ</span>
+          <span class="result-value" id="myQueue">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">คิวปัจจุบัน</span>
+          <span class="result-value" id="currentQueue">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">รออีก</span>
+          <span class="result-value" id="remaining">—</span>
+        </div>
+        <div id="badge"></div>
+      </div>
+      <div class="error-box" id="errorBox">
+        ❌ ไม่พบ HN นี้ในระบบ<br>
+        <small style="font-weight:400;color:#9b1c1c;">กรุณาติดต่อเจ้าหน้าที่ทันตกรรมค่ะ</small>
+      </div>
+    </div>
+    <p class="footer-note">ข้อมูลอัปเดตทุกวันที่มีคลินิก</p>
+  </div>
+
+  <script>
+    // ⚠️ แก้ตรงนี้ — วาง Web app URL จาก Apps Script
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwNQjh509-7Ae7muJbvTJKQb6eWRN1X_Qzdv3kSfJz5z1QL5S0ykeM8MsuTJfuzHif2eQ/exec';
+
+    async function checkQueue() {
+      const hn = document.getElementById('hn').value.trim();
+      const btn = document.getElementById('btn');
+      const resultDiv = document.getElementById('result');
+      const errorBox = document.getElementById('errorBox');
+
+      if (!hn) { document.getElementById('hn').focus(); return; }
+
+      resultDiv.classList.remove('visible');
+      errorBox.classList.remove('visible');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>กำลังค้นหา...';
+
+      try {
+        const res = await fetch(`${API_URL}?hn=${hn}`);
+        const data = await res.json();
+
+        if (data.found) {
+          document.getElementById('myQueue').textContent = data.myQueue;
+          document.getElementById('currentQueue').textContent = data.currentQueue;
+
+          const remEl = document.getElementById('remaining');
+          const badgeEl = document.getElementById('badge');
+          const rem = data.remaining;
+
+          remEl.textContent = rem;
+
+          if (rem === 'ถึงคิวแล้ว!') {
+            remEl.className = 'result-value urgent';
+            badgeEl.innerHTML = '<span class="badge now">🔔 กรุณามาพบทันตแพทย์ทันที</span>';
+          } else if (rem.includes('ยังไม่ถึงปี')) {
+            remEl.className = 'result-value';
+            badgeEl.innerHTML = '<span class="badge far">📅 ' + rem + '</span>';
+          } else {
+            const num = parseInt(rem);
+            if (num <= 3) {
+              remEl.className = 'result-value warn';
+              badgeEl.innerHTML = '<span class="badge near">⚡ ใกล้ถึงคิวของคุณแล้ว</span>';
+            } else {
+              remEl.className = 'result-value';
+              badgeEl.innerHTML = '<span class="badge far">✓ ยังมีเวลา สบายๆ ได้เลย</span>';
+            }
+          }
+          resultDiv.classList.add('visible');
+        } else {
+          errorBox.classList.add('visible');
+        }
+      } catch (err) {
+        errorBox.innerHTML = '⚠️ เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง';
+        errorBox.classList.add('visible');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'ตรวจสอบคิว';
+    }
+
+    document.getElementById('hn').addEventListener('keypress', e => {
+      if (e.key === 'Enter') checkQueue();
+    });
+  </script>
+</body>
+</html>
